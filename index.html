@@ -52,6 +52,12 @@ main{padding-block:20px 60px}
 .tool{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
 .tool input,.tool select{min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--card);font-size:16px}
 .tool input[type=search]{flex:1 1 220px}
+.oc{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px;white-space:nowrap}
+.oc-reyes{background:color-mix(in srgb,var(--gold) 28%,transparent);color:light-dark(#7a5200,#f3c969)}
+.oc-noel{background:color-mix(in srgb,#d32f2f 16%,transparent);color:light-dark(#b71c1c,#ff8a80)}
+.chip.ocb-reyes{background:var(--gold);color:var(--goldInk)}
+.chip.ocb-noel{background:#c62828;color:#fff}
+.cg .oce{flex:none;font-size:13px}
 .btn{min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--gold);color:var(--goldInk);font-weight:700}
 .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);font-weight:600}
 .btn.danger{background:transparent;border:1px solid var(--line);color:var(--rose)}
@@ -96,8 +102,8 @@ main{padding-block:20px 60px}
 .idea .acts{display:flex;gap:6px;margin-top:auto;padding-top:6px;flex-wrap:wrap}
 .idea .acts button{min-height:40px;border-radius:10px;border:1px solid light-dark(#e6cf8f,#5a4419);background:transparent;padding:0 12px;font-weight:600;font-size:14px}
 .idea .acts .go{background:var(--wine);border-color:var(--wine);color:#fff}
-.quick{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,110px) auto;gap:10px;background:var(--soft);padding:14px;border-radius:16px;margin-bottom:18px}
-.quick input{min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--card);font-size:16px}
+.quick{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,110px) minmax(0,150px) auto;gap:10px;background:var(--soft);padding:14px;border-radius:16px;margin-bottom:18px}
+.quick input,.quick select{min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--card);font-size:16px}
 .plist{display:grid;gap:10px;max-width:760px}
 .prow{display:grid;grid-template-columns:auto minmax(0,1fr) 130px auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
 .prow input{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);font-size:16px;width:100%}
@@ -268,6 +274,7 @@ dialog h2{font-size:28px}
       <input type="search" id="q" placeholder="Buscar regalo, tienda…" aria-label="Buscar">
       <select id="fP" aria-label="Filtrar por persona"><option value="">Todas las personas</option></select>
       <select id="fE" aria-label="Filtrar por estado"><option value="">Todos los estados</option></select>
+      <select id="fO" aria-label="Filtrar por quién lo trae"><option value="">Reyes y Papá Noel</option><option value="reyes">Solo Reyes</option><option value="noel">Solo Papá Noel</option></select>
       <button class="btn" id="addG">+ Añadir regalo</button>
     </div>
     <div class="legend" id="legend"></div>
@@ -279,6 +286,7 @@ dialog h2{font-size:28px}
       <input id="qiT" placeholder="Nueva idea: p. ej. patinete, puzzle 1000 piezas…" aria-label="Idea" required>
       <input id="qiP" placeholder="Para quién" aria-label="Para quién" list="dlP">
       <input id="qiE" placeholder="€ aprox." aria-label="Precio aproximado" inputmode="decimal">
+      <select id="qiO" aria-label="Quién lo trae"><option value="reyes">👑 Reyes</option><option value="noel">🎅 Papá Noel</option></select>
       <button class="btn">Guardar idea</button>
     </form>
     <div class="kf" id="kf" role="group" aria-label="Filtrar ideas por niño"></div>
@@ -323,6 +331,7 @@ dialog h2{font-size:28px}
       <div class="f"><label for="gS">Tienda</label><input id="gS" placeholder="Dónde"></div>
     </div>
     <div class="f"><label for="gL">Enlace</label><input id="gL" type="url" placeholder="https://…"></div>
+    <div class="f"><label>Quién lo trae</label><div class="states" id="gOc"></div></div>
     <div class="f"><label>Estado</label><div class="states" id="gSt"></div></div>
     <div class="f"><label for="gN">Notas</label><textarea id="gN" rows="2" placeholder="Talla, color, dónde está escondido…"></textarea></div>
     <div class="dacts">
@@ -343,6 +352,7 @@ dialog h2{font-size:28px}
       <div class="f"><label for="iP">Para</label><input id="iP" list="dlP"></div>
       <div class="f"><label for="iE">Precio aprox. (€)</label><input id="iE" inputmode="decimal"></div>
     </div>
+    <div class="f"><label>Quién lo trae</label><div class="states" id="iOc"></div></div>
     <div class="f"><label for="iL">Enlace</label><input id="iL" type="url" placeholder="https://…"></div>
     <div class="f"><label for="iN">Notas</label><textarea id="iN" rows="2"></textarea></div>
     <div class="dacts"><span class="sp"></span><button type="button" class="btn ghost" id="iCancel">Cancelar</button><button class="btn">Guardar</button></div>
@@ -367,6 +377,11 @@ dialog h2{font-size:28px}
 {
 const ST=[['porcomprar','Por comprar'],['pedido','Pedido'],['comprado','Comprado'],['envuelto','Envuelto']];
 const STN=Object.fromEntries(ST);
+const OC=[['reyes','👑 Reyes'],['noel','🎅 Papá Noel']];
+const OCN=Object.fromEntries(OC);
+const ocOf=x=>x&&x.ocasion==='noel'?'noel':'reyes';
+const ocTag=x=>{const o=ocOf(x);return `<span class="oc oc-${o}">${OCN[o]}</span>`};
+const ocButtons=(id,cur)=>{document.getElementById(id).innerHTML=OC.map(([k,n])=>`<button type="button" class="chip ocb-${k}" data-oc="${k}" aria-pressed="${k===cur}">${n}</button>`).join('')};
 const COLS=['#b3174f','#2f6fd6','#c98a12','#7a3fb8','#1f8a7a','#d2582a','#5b6b7a','#a8326e'];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -380,7 +395,7 @@ const initials=n=>String(n).trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2)
 const CASAS=['Joaquín y Fina','Alfred y Rousen','Nuestra casa','Pulgosos','Tío Víctor'];
 const casas=()=>Array.isArray(data.ajustes.casas)&&data.ajustes.casas.length?data.ajustes.casas:CASAS;
 const data={regalos:{},ideas:{},personas:{},ajustes:{}};
-let ideaKid='',db=null,view='cuadro',undo=null,toastTimer=0,editing=null,editingIdea=null,dlgState='porcomprar';
+let ideaKid='',db=null,view='cuadro',undo=null,toastTimer=0,editing=null,editingIdea=null,dlgState='porcomprar',dlgOc='reyes',ideaOc='reyes';
 
 /* ---------- storage ---------- */
 const LS='reyes-regalos-v1';
@@ -422,7 +437,8 @@ function render(){
   const d=Math.round((r-t)/864e5);
   $('sDias').textContent=d===0?'¡Hoy!':d;
   $('sDiasL').textContent=d===0?'Día de Reyes':d===1?'día para Reyes (¡esta noche vienen!)':'días para Reyes · 6 ene '+r.getFullYear();
-  $('sub').textContent='Reyes '+r.getFullYear()+' · '+gifts.length+' regalos para '+ps.length+(ps.length===1?' persona':' personas');
+  const nNoel=gifts.filter(g=>ocOf(g)==='noel').length;
+  $('sub').textContent='Reyes '+r.getFullYear()+' · '+gifts.length+' regalos para '+ps.length+(ps.length===1?' persona':' personas')+(nNoel?' · '+nNoel+' de Papá Noel':'');
   $('sComp').textContent=bought.length+'/'+gifts.length;
   $('sGast').textContent=eur(spent);
   $('sGastL').textContent=budget?`gastado de ${eur(budget)} · previsto ${eur(plan)}`:`gastado · previsto ${eur(plan)}`;
@@ -445,8 +461,8 @@ function renderGifts(gifts,ps){
   const counts=Object.fromEntries(ST.map(([k])=>[k,gifts.filter(g=>(g.estado||'porcomprar')===k).length]));
   $('legend').innerHTML=gifts.length?'Toca la etiqueta de un regalo para pasarlo al siguiente estado:'+ST.map(([k,n])=>` <span class="chip st-${k}" style="display:inline-grid;place-items:center">${n} · ${counts[k]}</span>`).join(''):'';
   if(!gifts.length){$('gList').innerHTML=emptyHTML('Aún no hay regalos','Añade el primero con el botón dorado, o apunta ideas y pásalas a regalos cuando lo tengas claro.','addG2','+ Añadir regalo');return}
-  const q=$('q').value.trim()?slug($('q').value).replace(/-/g,' '):'',fp=$('fP').value,fe=$('fE').value;
-  const match=g=>(!fp||slug(g.para)===fp)&&(!fe||(g.estado||'porcomprar')===fe)&&(!q||slug([g.titulo,g.tienda,g.de,g.notas,g.para].join(' ')).replace(/-/g,' ').includes(q));
+  const q=$('q').value.trim()?slug($('q').value).replace(/-/g,' '):'',fp=$('fP').value,fe=$('fE').value,fo=$('fO').value;
+  const match=g=>(!fp||slug(g.para)===fp)&&(!fe||(g.estado||'porcomprar')===fe)&&(!fo||ocOf(g)===fo)&&(!q||slug([g.titulo,g.tienda,g.de,g.notas,g.para,OCN[ocOf(g)]].join(' ')).replace(/-/g,' ').includes(q));
   const order=Object.fromEntries(ST.map(([k],i)=>[k,i]));
   const html=ps.map(p=>{
     const all=gifts.filter(g=>slug(g.para)===p.id);
@@ -460,7 +476,7 @@ function renderGifts(gifts,ps){
       ${b?`<div class="pbar${tot>b?' over':''}"><i style="width:${Math.min(100,tot/b*100)}%"></i></div>`:''}
       ${list.map(g=>{const s=g.estado||'porcomprar';return `<div class="gift st-${s}">
         <button class="chip" data-cyc="${esc(g.id)}" title="Cambiar estado">${STN[s]}</button>
-        <div><div class="t">${esc(g.titulo)}</div><div class="m">${g.de?`<span>${esc(g.de)}</span>`:''}${g.tienda?`<span>${esc(g.tienda)}</span>`:''}${link(g.enlace)}${g.notas?`<span>${esc(g.notas)}</span>`:''}</div></div>
+        <div><div class="t">${esc(g.titulo)}</div><div class="m">${ocTag(g)}${g.de?`<span>${esc(g.de)}</span>`:''}${g.tienda?`<span>${esc(g.tienda)}</span>`:''}${link(g.enlace)}${g.notas?`<span>${esc(g.notas)}</span>`:''}</div></div>
         <div style="display:flex;align-items:center;gap:2px"><span class="p">${g.precio?eur(g.precio):''}</span><button class="edit" data-ed="${esc(g.id)}" aria-label="Editar ${esc(g.titulo)}">✎</button></div>
       </div>`}).join('')}</article>`;
   }).join('');
@@ -481,7 +497,7 @@ function renderMatrix(gifts,ps){
     const inC=gifts.filter(g=>slug(g.de||'')===slug(c)&&(c||!(g.de||'').trim()));
     const tot=inC.reduce((s,g)=>s+num(g.precio),0);
     return `<div class="casa"><h3>${c?esc(c):'Sin casa asignada'}<small>${inC.length?inC.length+(inC.length===1?' regalo · ':' regalos · ')+eur(tot):'nada todavía'}</small></h3><div class="cells" style="--cols:${cols}">`+
-      kids.map(k=>`<div class="cell">${inC.filter(g=>slug(g.para)===k.id).map(g=>{const s=g.estado||'porcomprar';return `<button class="cg st-${s}" data-ed="${esc(g.id)}" title="${STN[s]}"><i class="dot st-${s}"></i><span class="tt">${esc(g.titulo)}</span>${g.precio?`<span class="pr">${eur(g.precio)}</span>`:''}</button>`}).join('')}
+      kids.map(k=>`<div class="cell">${inC.filter(g=>slug(g.para)===k.id).map(g=>{const s=g.estado||'porcomprar';return `<button class="cg st-${s}" data-ed="${esc(g.id)}" title="${STN[s]} · ${OCN[ocOf(g)]}"><i class="dot st-${s}"></i><span class="oce" aria-label="${OCN[ocOf(g)]}">${ocOf(g)==='noel'?'🎅':'👑'}</span><span class="tt">${esc(g.titulo)}</span>${g.precio?`<span class="pr">${eur(g.precio)}</span>`:''}</button>`}).join('')}
         <button class="addc" data-add="${esc(k.nombre)}" data-casa="${esc(c)}" aria-label="Añadir regalo de ${esc(c||'sin casa')} para ${esc(k.nombre)}">+</button></div>`).join('')+'</div></div>';
   }).join('');
   $('mx').innerHTML=`<div class="kids" style="--cols:${cols}">${head}</div>`+rows;
@@ -499,7 +515,7 @@ function renderIdeas(ideas){
   const ord=Object.fromEntries(ps.map((p,i)=>[p.id,i]));
   ideas.sort((a,b)=>(ord[slug(a.para||'')]??99)-(ord[slug(b.para||'')]??99)||(b.creado||0)-(a.creado||0));
   $('iList').innerHTML='<div class="ideas">'+ideas.map(i=>`<div class="idea" style="--kc:${i.para?esc(color(i.para)):'transparent'}">
-    <div class="who">${i.para?esc(i.para):'Sin asignar'}</div>
+    <div class="who">${i.para?esc(i.para):'Sin asignar'} ${ocTag(i)}</div>
     <div class="t">${esc(i.titulo)}</div>
     ${i.precio?`<div class="m">~${eur(i.precio)}</div>`:''}
     ${i.notas||i.enlace?`<div class="m">${esc(i.notas||'')} ${link(i.enlace)}</div>`:''}
@@ -531,14 +547,17 @@ function openGift(g,preset){
   $('gT').value=g.titulo||'';$('gP').value=g.para||($('fP').value?(people().find(p=>p.id===$('fP').value)?.nombre||''):'');
   $('gD').value=g.de||'';$('gE').value=g.precio||'';$('gS').value=g.tienda||'';$('gL').value=g.enlace||'';$('gN').value=g.notas||'';
   dlgState=g.estado||'porcomprar';stateButtons();
+  dlgOc=ocOf(g);ocButtons('gOc',dlgOc);
   $('gDel').hidden=!editing;
   $('dlg').showModal();$('gT').focus();
 }
 $('gSt').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(b){dlgState=b.dataset.st;stateButtons()}});
+$('gOc').addEventListener('click',e=>{const b=e.target.closest('[data-oc]');if(b){dlgOc=b.dataset.oc;ocButtons('gOc',dlgOc)}});
+$('iOc').addEventListener('click',e=>{const b=e.target.closest('[data-oc]');if(b){ideaOc=b.dataset.oc;ocButtons('iOc',ideaOc)}});
 $('gForm').addEventListener('submit',e=>{
   e.preventDefault();
   const old=editing?data.regalos[editing]:null;
-  const g={...(old||{}),id:editing||uid(),titulo:$('gT').value.trim(),para:$('gP').value.trim(),de:$('gD').value.trim(),precio:num($('gE').value),tienda:$('gS').value.trim(),enlace:$('gL').value.trim(),notas:$('gN').value.trim(),estado:dlgState,creado:old?.creado||Date.now()};
+  const g={...(old||{}),id:editing||uid(),titulo:$('gT').value.trim(),para:$('gP').value.trim(),de:$('gD').value.trim(),precio:num($('gE').value),tienda:$('gS').value.trim(),enlace:$('gL').value.trim(),notas:$('gN').value.trim(),estado:dlgState,ocasion:dlgOc,creado:old?.creado||Date.now()};
   if(!g.titulo||!g.para)return;
   ensurePerson(g.para);put('regalos',g);
   if(pendingIdea){del('ideas',pendingIdea);pendingIdea=null}
@@ -557,21 +576,21 @@ document.addEventListener('click',e=>{
   else if(b.dataset.cd){const l=casas().slice(),[c]=l.splice(+b.dataset.cd,1),prev=casas().slice();saveAjustes({...data.ajustes,casas:l});toast('Casa quitada: '+c,()=>saveAjustes({...data.ajustes,casas:prev}))}
   else if(b.dataset.cyc){const g=data.regalos[b.dataset.cyc];if(!g)return;const i=ST.findIndex(([k])=>k===(g.estado||'porcomprar'));put('regalos',{...g,estado:ST[(i+1)%ST.length][0]})}
   else if(b.dataset.ed){pendingIdea=null;openGift(data.regalos[b.dataset.ed])}
-  else if(b.dataset.ig){const i=data.ideas[b.dataset.ig];if(!i)return;pendingIdea=i.id;openGift(null,{titulo:i.titulo,para:i.para,precio:i.precio,enlace:i.enlace,notas:i.notas})}
-  else if(b.dataset.ie){const i=data.ideas[b.dataset.ie];if(!i)return;editingIdea=i.id;$('iT').value=i.titulo||'';$('iP').value=i.para||'';$('iE').value=i.precio||'';$('iL').value=i.enlace||'';$('iN').value=i.notas||'';$('dlgI').showModal()}
+  else if(b.dataset.ig){const i=data.ideas[b.dataset.ig];if(!i)return;pendingIdea=i.id;openGift(null,{titulo:i.titulo,para:i.para,precio:i.precio,enlace:i.enlace,notas:i.notas,ocasion:ocOf(i)})}
+  else if(b.dataset.ie){const i=data.ideas[b.dataset.ie];if(!i)return;editingIdea=i.id;$('iT').value=i.titulo||'';$('iP').value=i.para||'';$('iE').value=i.precio||'';$('iL').value=i.enlace||'';$('iN').value=i.notas||'';ideaOc=ocOf(i);ocButtons('iOc',ideaOc);$('dlgI').showModal()}
   else if(b.dataset.id){del('ideas',b.dataset.id).then(o=>o&&toast('Idea borrada',()=>put('ideas',o)))}
   else if(b.dataset.pd){del('personas',b.dataset.pd).then(o=>o&&toast('Persona quitada',()=>put('personas',o)))}
   else if(b.role==='tab'){show(b.dataset.v)}
 });
-$('iForm').addEventListener('submit',e=>{e.preventDefault();const o=data.ideas[editingIdea];if(!o)return;const p=$('iP').value.trim();if(p)ensurePerson(p);put('ideas',{...o,titulo:$('iT').value.trim(),para:p,precio:num($('iE').value),enlace:$('iL').value.trim(),notas:$('iN').value.trim()});$('dlgI').close()});
+$('iForm').addEventListener('submit',e=>{e.preventDefault();const o=data.ideas[editingIdea];if(!o)return;const p=$('iP').value.trim();if(p)ensurePerson(p);put('ideas',{...o,titulo:$('iT').value.trim(),para:p,precio:num($('iE').value),enlace:$('iL').value.trim(),notas:$('iN').value.trim(),ocasion:ideaOc});$('dlgI').close()});
 $('iCancel').onclick=()=>$('dlgI').close();
-$('qIdea').addEventListener('submit',e=>{e.preventDefault();const t=$('qiT').value.trim();if(!t)return;const p=$('qiP').value.trim();if(p)ensurePerson(p);put('ideas',{id:uid(),titulo:t,para:p,precio:num($('qiE').value),creado:Date.now()});$('qiT').value='';$('qiE').value='';$('qiT').focus();toast('Idea guardada')});
+$('qIdea').addEventListener('submit',e=>{e.preventDefault();const t=$('qiT').value.trim();if(!t)return;const p=$('qiP').value.trim();if(p)ensurePerson(p);put('ideas',{id:uid(),titulo:t,para:p,precio:num($('qiE').value),ocasion:$('qiO').value==='noel'?'noel':'reyes',creado:Date.now()});$('qiT').value='';$('qiE').value='';$('qiT').focus();toast('Idea guardada')});
 $('qPer').addEventListener('submit',e=>{e.preventDefault();const n=$('qpN').value.trim();if(!n)return;const id=slug(n);put('personas',{...(data.personas[id]||{}),id,nombre:n,presupuesto:num($('qpB').value)});$('qpN').value='';$('qpB').value=''});
 $('pList').addEventListener('change',e=>{const i=e.target.closest('[data-pb]');if(!i)return;const id=i.dataset.pb;put('personas',{...(data.personas[id]||{id,nombre:i.dataset.pn}),presupuesto:num(i.value)})});
 $('pList').addEventListener('focusout',()=>setTimeout(()=>{if(!$('pList').contains(document.activeElement))render()},0));
 $('qCasa').addEventListener('submit',e=>{e.preventDefault();const n=$('qcN').value.trim();if(!n||casas().some(c=>slug(c)===slug(n)))return;saveAjustes({...data.ajustes,casas:[...casas(),n]});$('qcN').value=''});
 $('budget').addEventListener('change',()=>saveAjustes({...data.ajustes,presupuesto:num($('budget').value)}));
-['q','fP','fE'].forEach(id=>$(id).addEventListener('input',render));
+['q','fP','fE','fO'].forEach(id=>$(id).addEventListener('input',render));
 $('fE').innerHTML+=ST.map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
 
 function show(v){
@@ -614,7 +633,7 @@ const SEED={
     Julia:['Plastilina','Manualidad: pintar piedras','Manualidad: pinceles','Zapatillas con luces','Casita de muñecas','Plan caballo','Libro'],
     'Lorién':['Tranvía o tren','Gorro y cuello',['Pijama','Por decidir'],'Cuento','Plan bolas','Maletín con pistas de coches'],
     Izarbe:['Manualidad: pintar piedras','Harry Potter','Piano','Montar a caballo','Planes bolas','Planes nieve',['Cajitas guarda cosas','Yo sé cuáles'],'Libros','Ropa bonita','Jersey de Navidad']
-  }).flatMap(([para,l])=>l.map((x,i)=>{const [titulo,notas]=Array.isArray(x)?x:[x,''];return {id:slug(para)+'-'+String(i+1).padStart(2,'0'),titulo,para,precio:0,notas,creado:Date.now()-i*1000}})),
+  }).flatMap(([para,l])=>l.map((x,i)=>{const [titulo,notas]=Array.isArray(x)?x:[x,''];return {id:slug(para)+'-'+String(i+1).padStart(2,'0'),titulo,para,precio:0,notas,ocasion:'reyes',creado:Date.now()-i*1000}})),
   ajustes:{casas:CASAS.slice(),presupuesto:0}
 };
 
